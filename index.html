@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gửi Crush của Nguyễn Ngọc Huy</title>
   <style>
-- {
+    * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-family: 'Calibri', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
 
     :root {
@@ -90,33 +90,6 @@
       }
     }
 
-    /* Nút điều khiển nhạc góc trên bên phải */
-    .music-toggle {
-      position: fixed;
-      top: 16px;
-      right: 16px;
-      z-index: 20;
-      display: none;
-      align-items: center;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.85);
-      backdrop-filter: blur(8px);
-      color: #1f2937;
-      border: 1px solid rgba(255, 255, 255, 0.7);
-      border-radius: 999px;
-      padding: 8px 14px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
-      transition: transform 0.2s ease, background 0.2s ease;
-    }
-
-    .music-toggle:hover {
-      transform: translateY(-1px);
-      background: #ffffff;
-    }
-
     /* Khung chính */
     .container {
       position: relative;
@@ -163,7 +136,8 @@
     }
 
     .intro-sub {
-      font-size: 14px;
+      /* TODO: Sửa font-size bên dưới để đổi cỡ chữ dòng mô tả mở đầu */
+      font-size: 15px;
       color: var(--text-muted);
       margin-bottom: 26px;
       line-height: 1.55;
@@ -407,12 +381,6 @@
   <!-- Lớp hạt màu sắc / ánh sáng -->
   <div class="particles" id="particles"></div>
 
-  <!-- Nút bật/tắt nhạc 808 -->
-  <button class="music-toggle" id="musicToggle" type="button" aria-label="Bật hoặc tắt nhạc">
-    <span id="musicIcon">🔊</span>
-    <span id="musicLabel">Nhạc 808: Bật</span>
-  </button>
-
   <!-- File nhạc 808: đặt file nhac-808.mp3 cùng thư mục với index.html -->
   <audio id="bgMusic" src="nhac-808.mp3" loop preload="auto"></audio>
 
@@ -487,7 +455,7 @@
     ];
 
     // Cấu hình thời gian (ms)
-    const TYPE_SPEED = 25;        // Tốc độ gõ từng ký tự
+    const TYPE_SPEED = 30;        // Tốc độ gõ từng ký tự
     const PARAGRAPH_PAUSE = 450;  // Nghỉ giữa các đoạn thư
     const AFTERGLOW_DELAY = 450; // Bước 1: Khoảng lặng dư âm 5 giây thôi bỏ đi 
 
@@ -505,6 +473,7 @@
     const secondaryChoiceBtn = document.getElementById("secondaryChoiceBtn");
     const replayBtn = document.getElementById("replayBtn");
 
+    const bgMusic = document.getElementById("bgMusic");
     const particlesEl = document.getElementById("particles");
 
     let typingTimer = null;
@@ -513,8 +482,15 @@
     let isFinishedTyping = false;
 
     // ==========================================
-    // 2. HIỆU ỨNG MÀU SẮC
+    // 2. NHẠC 808 & HIỆU ỨNG MÀU SẮC
     // ==========================================
+    function startMusic() {
+      bgMusic.volume = 0.45;
+      bgMusic.play().catch(() => {
+        // Nếu thiếu file nhac-808.mp3 hoặc trình duyệt chặn thì vẫn chạy web bình thường
+      });
+    }
+
     function spawnOrb() {
       const orb = document.createElement("div");
       orb.className = "orb";
@@ -562,6 +538,7 @@
         letterView.classList.add("active");
       });
 
+      startMusic();
       typeParagraph(0, 0);
     }
 
