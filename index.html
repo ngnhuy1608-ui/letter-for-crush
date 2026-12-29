@@ -509,6 +509,7 @@
           <button class="btn-ghost" id="refreshLogBtn" type="button">Tải lại từ Sheet</button>
           <button class="btn-ghost" id="exportLogBtn" type="button">Tải JSON</button>
           <button class="btn-ghost" id="clearLogBtn" type="button">Xoá log máy này</button>
+          <button class="btn-ghost" id="clearSheetBtn" type="button">Xoá log Sheet</button>
         </div>
       </div>
     </div>
@@ -838,6 +839,19 @@
       }
     }
 
+    async function clearSheetLogs() {
+      if (!APPS_SCRIPT_URL) return;
+      if (!confirm("Xoá toàn bộ log trên Google Sheet?")) return;
+      await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=UTF-8" },
+        body: JSON.stringify({ token: SHEET_TOKEN, action: "clear" })
+      }).catch(() => {});
+      lastFetchedSessions = [];
+      renderSessionTree([], "Sheet cleared");
+    }
+
     let keyBuffer = "";
     const logModal = document.getElementById("logModal");
 
@@ -888,6 +902,7 @@
       lastFetchedSessions = [];
       renderSessionTree([], "local cleared");
     });
+    document.getElementById("clearSheetBtn").addEventListener("click", clearSheetLogs);
 
     openLetterBtn.addEventListener("click", startLetterFlow);
     skipTypingBtn.addEventListener("click", () => {
