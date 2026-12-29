@@ -491,7 +491,7 @@
   <div class="modal-backdrop" id="logModal" aria-hidden="true">
     <div class="modal-card">
       <div class="modal-head">
-        <span class="modal-title">Log Console</span>
+        <span class="modal-title" id="logModalTitle">Log Console</span>
         <button class="btn-ghost" id="closeModalBtn" type="button">Đóng</button>
       </div>
       <div id="pinGate">
@@ -506,6 +506,7 @@
       <div id="logPanel" style="display:none;">
         <div class="log-list" id="logList"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-ghost" id="refreshLogBtn" type="button">Tải lại từ Sheet</button>
           <button class="btn-ghost" id="exportLogBtn" type="button">Tải JSON</button>
           <button class="btn-ghost" id="clearLogBtn" type="button">Xoá log máy này</button>
         </div>
@@ -518,6 +519,9 @@
       "Bà biết không, thích bà suốt 3, 4 năm qua giống như giữ một vùng trời riêng mà không bao giờ dám mở cửa cho ai xem. Nhiều lúc tự thấy mình hèn thật, cứ đứng im ở phía sau, nhìn bà cười, nhìn những điều bình thường bỗng nhiên trở nên có màu sắc hơn hẳn.",
       "Có lẽ chuyện tui thích bà chẳng còn là bí mật gì nữa, vì ai cũng biết rồi. Nhưng cuối năm lớp 9 này, sắp bước sang cấp 3 rồi, tui chỉ muốn nói thật lòng một lần rằng: cảm ơn bà vì đã xuất hiện và làm cuộc sống vốn nhạt nhẽo của tui trở nên rực rỡ đến thế dù đôi khi chỉ là những hư ảo đẹp đẽ mà tự tui mơ mộng thôi."
     ];
+
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwgOzTS4OPMJ-2jICu0s4bDAX0RExnO59BbAo2GOkgtY9SlJ_2bI78VI7YYAKWduvXp/exec";
+    const SHEET_TOKEN = "my-crussh";
 
     const SESSION_STORAGE_KEY = "huy_letter_sessions_v1";
     const CHEAT_CODE = "huylog";
@@ -549,6 +553,7 @@
     let isFinishedTyping = false;
     let musicAvailable = true;
     let currentSessionId = null;
+    let lastFetchedSessions = null;
 
     bgMusic.addEventListener("error", () => {
       musicAvailable = false;
@@ -586,6 +591,7 @@
     function formatDateTimeParts(isoStr) {
       if (!isoStr) return { date: "--/--/----", time: "--:--:--" };
       const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return { date: "--/--/----", time: "--:--:--" };
       const pad = (n) => String(n).padStart(2, "0");
       return {
         date: `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`,
@@ -605,17 +611,43 @@
       localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(sessions.slice(-100)));
     }
 
+    function syncSessionToSheet(session, useBeacon = false) {
+      if (!APPS_SCRIPT_URL || !session) return;
+      const payload = JSON.stringify({
+        token: SHEET_TOKEN,
+        sessionId: session.id,
+        openedAt: session.openedAt,
+        closedAt: session.closedAt,
+        events: session.events || []
+      });
+
+      if (useBeacon && navigator.sendBeacon) {
+        const blob = new Blob([payload], { type: "text/plain;charset=UTF-8" });
+        navigator.sendBeacon(APPS_SCRIPT_URL, blob);
+        return;
+      }
+
+      fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=UTF-8" },
+        body: payload
+      }).catch(() => {});
+    }
+
     function startNewSession() {
       const now = new Date().toISOString();
       const sessions = loadSessions();
       currentSessionId = `s_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-      sessions.push({
+      const session = {
         id: currentSessionId,
         openedAt: now,
         closedAt: null,
         events: []
-      });
+      };
+      sessions.push(session);
       saveSessions(sessions);
+      syncSessionToSheet(session);
     }
 
     function recordLog(eventType, detail) {
@@ -630,22 +662,24 @@
 
       session.events.push({ time: now, event: eventType, detail });
       saveSessions(sessions);
+      syncSessionToSheet(session);
     }
 
-    function markSessionClosed() {
+    function markSessionClosed(useBeacon = false) {
       if (!currentSessionId) return;
       const sessions = loadSessions();
       const session = sessions.find((s) => s.id === currentSessionId);
       if (session) {
         session.closedAt = new Date().toISOString();
         saveSessions(sessions);
+        syncSessionToSheet(session, useBeacon);
       }
     }
 
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "hidden") markSessionClosed();
+      if (document.visibilityState === "hidden") markSessionClosed(true);
     });
-    window.addEventListener("pagehide", markSessionClosed);
+    window.addEventListener("pagehide", () => markSessionClosed(true));
 
     function clearAllTimers() {
       clearTimeout(typingTimer);
@@ -653,7 +687,7 @@
     }
 
     function startLetterFlow() {
-      markSessionClosed();
+      markSessionClosed(false);
       clearAllTimers();
       isSkipping = false;
       isFinishedTyping = false;
@@ -741,31 +775,12 @@
       }, 350);
     }
 
-    let keyBuffer = "";
-    const logModal = document.getElementById("logModal");
-
-    async function sha256Hex(str) {
-      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
-      return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
-    }
-
-    function openLogModal() {
-      logModal.classList.add("open");
-      if (!LOG_PIN_SHA256) showUnlockedLogs();
-      else {
-        document.getElementById("pinGate").style.display = "block";
-        document.getElementById("logPanel").style.display = "none";
-      }
-    }
-
-    function showUnlockedLogs() {
-      document.getElementById("pinGate").style.display = "none";
-      document.getElementById("logPanel").style.display = "block";
-      const sessions = loadSessions();
+    function renderSessionTree(sessions, sourceLabel) {
+      document.getElementById("logModalTitle").textContent = `Log Console (${sourceLabel})`;
       const list = document.getElementById("logList");
 
-      if (!sessions.length) {
-        list.innerHTML = `<div class="log-item">Chưa có log nào trên trình duyệt này.</div>`;
+      if (!sessions || !sessions.length) {
+        list.innerHTML = `<div class="log-item">Chưa có log nào.</div>`;
         return;
       }
 
@@ -798,6 +813,54 @@
       list.innerHTML = `<pre class="log-tree">${blocks.join("\n\n")}</pre>`;
     }
 
+    async function fetchSheetSessions() {
+      const local = loadSessions();
+      if (!APPS_SCRIPT_URL) {
+        lastFetchedSessions = local;
+        renderSessionTree(local, "local only");
+        return;
+      }
+      renderSessionTree(lastFetchedSessions || local, "đang tải Sheet...");
+      try {
+        const url = `${APPS_SCRIPT_URL}?token=${encodeURIComponent(SHEET_TOKEN)}&_=${Date.now()}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.sessions)) {
+          lastFetchedSessions = data.sessions;
+          renderSessionTree(data.sessions, "Google Sheet");
+        } else {
+          lastFetchedSessions = local;
+          renderSessionTree(local, "fallback local");
+        }
+      } catch {
+        lastFetchedSessions = local;
+        renderSessionTree(local, "fallback local");
+      }
+    }
+
+    let keyBuffer = "";
+    const logModal = document.getElementById("logModal");
+
+    async function sha256Hex(str) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function openLogModal() {
+      logModal.classList.add("open");
+      if (!LOG_PIN_SHA256) showUnlockedLogs();
+      else {
+        document.getElementById("pinGate").style.display = "block";
+        document.getElementById("logPanel").style.display = "none";
+      }
+    }
+
+    function showUnlockedLogs() {
+      document.getElementById("pinGate").style.display = "none";
+      document.getElementById("logPanel").style.display = "block";
+      fetchSheetSessions();
+    }
+
     document.addEventListener("keydown", (e) => {
       if (e.target.tagName === "INPUT") return;
       keyBuffer = (keyBuffer + e.key.toLowerCase()).slice(-CHEAT_CODE.length);
@@ -810,8 +873,10 @@
       if (!LOG_PIN_SHA256 || (await sha256Hex(pin)) === LOG_PIN_SHA256) showUnlockedLogs();
       else alert("Sai mã PIN.");
     });
+    document.getElementById("refreshLogBtn").addEventListener("click", fetchSheetSessions);
     document.getElementById("exportLogBtn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(loadSessions(), null, 2)], { type: "application/json" });
+      const data = lastFetchedSessions || loadSessions();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = "letter-sessions.json";
@@ -820,12 +885,14 @@
     document.getElementById("clearLogBtn").addEventListener("click", () => {
       localStorage.removeItem(SESSION_STORAGE_KEY);
       currentSessionId = null;
-      showUnlockedLogs();
+      lastFetchedSessions = [];
+      renderSessionTree([], "local cleared");
     });
 
     openLetterBtn.addEventListener("click", startLetterFlow);
     skipTypingBtn.addEventListener("click", () => {
       isSkipping = true;
+      recordLog("skip_typing", "Bấm hiện nhanh chữ");
       renderAllParagraphsImmediately();
     });
 
