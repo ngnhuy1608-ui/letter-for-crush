@@ -9,7 +9,7 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Calibri', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
 
     :root {
@@ -54,7 +54,6 @@
       100% { background-position: 0% 50%; }
     }
 
-    /* Hạt ánh sáng / sắc màu bay nền */
     .particles {
       position: fixed;
       inset: 0;
@@ -74,23 +73,12 @@
     }
 
     @keyframes riseOrb {
-      0% {
-        transform: translateY(0) scale(0.7);
-        opacity: 0;
-      }
-      15% {
-        opacity: 0.75;
-      }
-      85% {
-        opacity: 0.65;
-      }
-      100% {
-        transform: translateY(-115vh) scale(1.15);
-        opacity: 0;
-      }
+      0% { transform: translateY(0) scale(0.7); opacity: 0; }
+      15% { opacity: 0.75; }
+      85% { opacity: 0.65; }
+      100% { transform: translateY(-115vh) scale(1.15); opacity: 0; }
     }
 
-    /* Khung chính */
     .container {
       position: relative;
       z-index: 2;
@@ -108,7 +96,6 @@
       transition: opacity 0.6s ease, transform 0.6s ease;
     }
 
-    /* Màn mở đầu */
     .intro-card {
       text-align: center;
       max-width: 440px;
@@ -126,6 +113,7 @@
       padding: 6px 14px;
       border-radius: 999px;
       margin-bottom: 16px;
+      user-select: none;
     }
 
     .intro-title {
@@ -136,8 +124,7 @@
     }
 
     .intro-sub {
-      /* TODO: Sửa font-size bên dưới để đổi cỡ chữ dòng mô tả mở đầu */
-      font-size: 15px;
+      font-size: 14px;
       color: var(--text-muted);
       margin-bottom: 26px;
       line-height: 1.55;
@@ -161,7 +148,6 @@
       box-shadow: 0 14px 30px rgba(244, 63, 94, 0.4);
     }
 
-    /* Màn bức thư */
     .letter-view {
       display: none;
       opacity: 0;
@@ -218,7 +204,6 @@
       margin-bottom: 16px;
     }
 
-    /* Bước 1: Khoảng lặng dư âm */
     .afterglow-note {
       display: none;
       margin-top: 12px;
@@ -235,7 +220,6 @@
       opacity: 1;
     }
 
-    /* Bước 2: Lời chốt & 2 lựa chọn */
     .closing-step {
       display: none;
       margin-top: 26px;
@@ -302,7 +286,6 @@
       background: #f9fafb;
     }
 
-    /* Bước 3: Ending card */
     .ending-card {
       display: none;
       text-align: center;
@@ -362,42 +345,110 @@
       background: #ffffff;
     }
 
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(6px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 580px;
+      background: #ffffff;
+      color: var(--text-main);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent-2);
+    }
+
+    .log-list {
+      max-height: 320px;
+      overflow: auto;
+      margin: 12px 0 16px;
+    }
+
+    .log-tree {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      white-space: pre;
+      padding: 14px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: #0f172a;
+    }
+
+    .log-item {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 12.5px;
+    }
+
+    .pin-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .pin-input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      font-size: 14px;
+    }
+
     @media (max-width: 480px) {
-      .card {
-        padding: 26px 20px;
-        border-radius: 22px;
-      }
-      .intro-title {
-        font-size: 21px;
-      }
-      .letter-body {
-        font-size: 15px;
-      }
+      .card { padding: 26px 20px; border-radius: 22px; }
+      .intro-title { font-size: 21px; }
+      .letter-body { font-size: 15px; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Lớp hạt màu sắc / ánh sáng -->
   <div class="particles" id="particles"></div>
 
-  <!-- File nhạc 808: đặt file nhac-808.mp3 cùng thư mục với index.html -->
   <audio id="bgMusic" src="nhac-808.mp3" loop preload="auto"></audio>
 
   <main class="container">
-    <!-- MÀN MỞ ĐẦU -->
     <section class="card intro-card" id="introCard">
       <div class="badge">A quiet message</div>
       <h1 class="intro-title">Gửi Crush của Nguyễn Ngọc Huy</h1>
       <p class="intro-sub">
-        Có một lá thư nhỏ cất giữ rất lâu rồi, phải gửi đi  trước khi mỗi đứa bước sang một chặng mới.
+        Có một lá thư nhỏ cất giữ rất lâu rồi, phải gửi đi trước khi mỗi đứa bước sang một chặng mới.
       </p>
       <button class="btn-open" id="openLetterBtn" type="button">
         Love letter for you
       </button>
     </section>
 
-    <!-- MÀN BỨC THƯ + BƯỚC 1 + BƯỚC 2 -->
     <section class="card letter-view" id="letterView">
       <div class="letter-header">
         <span class="letter-tag">💌 Lá thư của 4 năm im lặng</span>
@@ -406,23 +457,16 @@
 
       <div class="letter-body" id="letterBody"></div>
 
-      <!-- Bước 1: Dòng dư âm nhẹ nhàng trong lúc chờ 2-3s -->
-      <div class="afterglow-note" id="afterglowNote">
-        ...
-      </div>
+      <div class="afterglow-note" id="afterglowNote">...</div>
 
-      <!-- Bước 2: Lời chốt & 2 lựa chọn -->
       <div class="closing-step" id="closingStep">
         <p class="closing-question" id="closingQuestion">
           Cảm ơn Bảo Hân vì đã là một phần rực rỡ trong thanh xuân cấp 2 của tui. Trước khi mỗi đứa một ngã rẽ cấp 3, bà có muốn...
         </p>
         <div class="choice-group">
-          <!-- TODO: Sửa label & hành động cho nút chính ở Bước 2 -->
           <button class="btn-choice-primary" id="primaryChoiceBtn" type="button">
             giữ liên lạc, thỉnh thoảng kể chuyện cấp 3 cho tui nghe
           </button>
-
-          <!-- TODO: Sửa label & hành động cho nút phụ ở Bước 2 -->
           <button class="btn-choice-secondary" id="secondaryChoiceBtn" type="button">
             thôiiiii
           </button>
@@ -430,7 +474,6 @@
       </div>
     </section>
 
-    <!-- BƯỚC 3: ENDING CARD -->
     <section class="card ending-card" id="endingCard">
       <div class="ending-frame">
         <p class="ending-quote" id="endingQuote">
@@ -445,21 +488,45 @@
     </section>
   </main>
 
+  <div class="modal-backdrop" id="logModal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span class="modal-title">Log Console</span>
+        <button class="btn-ghost" id="closeModalBtn" type="button">Đóng</button>
+      </div>
+      <div id="pinGate">
+        <p style="font-size:13px;color:var(--text-muted);">
+          Nhập mã PIN để mở log (để trống <code>LOG_PIN_SHA256</code> thì mở thẳng).
+        </p>
+        <div class="pin-row">
+          <input class="pin-input" id="pinInput" type="password" placeholder="Mã PIN..." />
+          <button class="btn-ghost" id="unlockBtn" type="button">Mở khóa</button>
+        </div>
+      </div>
+      <div id="logPanel" style="display:none;">
+        <div class="log-list" id="logList"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-ghost" id="exportLogBtn" type="button">Tải JSON</button>
+          <button class="btn-ghost" id="clearLogBtn" type="button">Xoá log máy này</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
-    // ==========================================
-    // 1. NỘI DUNG BỨC THƯ (Mỗi phần tử là 1 đoạn)
-    // ==========================================
     const letterParagraphs = [
       "Bà biết không, thích bà suốt 3, 4 năm qua giống như giữ một vùng trời riêng mà không bao giờ dám mở cửa cho ai xem. Nhiều lúc tự thấy mình hèn thật, cứ đứng im ở phía sau, nhìn bà cười, nhìn những điều bình thường bỗng nhiên trở nên có màu sắc hơn hẳn.",
       "Có lẽ chuyện tui thích bà chẳng còn là bí mật gì nữa, vì ai cũng biết rồi. Nhưng cuối năm lớp 9 này, sắp bước sang cấp 3 rồi, tui chỉ muốn nói thật lòng một lần rằng: cảm ơn bà vì đã xuất hiện và làm cuộc sống vốn nhạt nhẽo của tui trở nên rực rỡ đến thế dù đôi khi chỉ là những hư ảo đẹp đẽ mà tự tui mơ mộng thôi."
     ];
 
-    // Cấu hình thời gian (ms)
-    const TYPE_SPEED = 30;        // Tốc độ gõ từng ký tự
-    const PARAGRAPH_PAUSE = 450;  // Nghỉ giữa các đoạn thư
-    const AFTERGLOW_DELAY = 450; // Bước 1: Khoảng lặng dư âm 5 giây thôi bỏ đi 
+    const SESSION_STORAGE_KEY = "huy_letter_sessions_v1";
+    const CHEAT_CODE = "huylog";
+    const LOG_PIN_SHA256 = "";
 
-    // Các phần tử DOM
+    const TYPE_SPEED = 30;
+    const PARAGRAPH_PAUSE = 450;
+    const AFTERGLOW_DELAY = 450;
+
     const introCard = document.getElementById("introCard");
     const letterView = document.getElementById("letterView");
     const letterBody = document.getElementById("letterBody");
@@ -480,15 +547,22 @@
     let afterglowTimer = null;
     let isSkipping = false;
     let isFinishedTyping = false;
+    let musicAvailable = true;
+    let currentSessionId = null;
 
-    // ==========================================
-    // 2. NHẠC 808 & HIỆU ỨNG MÀU SẮC
-    // ==========================================
+    bgMusic.addEventListener("error", () => {
+      musicAvailable = false;
+    });
+
     function startMusic() {
-      bgMusic.volume = 0.45;
-      bgMusic.play().catch(() => {
-        // Nếu thiếu file nhac-808.mp3 hoặc trình duyệt chặn thì vẫn chạy web bình thường
-      });
+      if (!musicAvailable || !bgMusic) return;
+      try {
+        bgMusic.volume = 0.45;
+        const p = bgMusic.play();
+        if (p && typeof p.catch === "function") p.catch(() => {});
+      } catch {
+        musicAvailable = false;
+      }
     }
 
     function spawnOrb() {
@@ -509,15 +583,77 @@
 
     setInterval(spawnOrb, 450);
 
-    // ==========================================
-    // 3. HIỆU ỨNG GÕ CHỮ & CÁC BƯỚC SAU ĐÓ
-    // ==========================================
+    function formatDateTimeParts(isoStr) {
+      if (!isoStr) return { date: "--/--/----", time: "--:--:--" };
+      const d = new Date(isoStr);
+      const pad = (n) => String(n).padStart(2, "0");
+      return {
+        date: `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`,
+        time: `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
+      };
+    }
+
+    function loadSessions() {
+      try {
+        return JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveSessions(sessions) {
+      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(sessions.slice(-100)));
+    }
+
+    function startNewSession() {
+      const now = new Date().toISOString();
+      const sessions = loadSessions();
+      currentSessionId = `s_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      sessions.push({
+        id: currentSessionId,
+        openedAt: now,
+        closedAt: null,
+        events: []
+      });
+      saveSessions(sessions);
+    }
+
+    function recordLog(eventType, detail) {
+      const now = new Date().toISOString();
+      const sessions = loadSessions();
+      let session = sessions.find((s) => s.id === currentSessionId);
+
+      if (!session) {
+        startNewSession();
+        return recordLog(eventType, detail);
+      }
+
+      session.events.push({ time: now, event: eventType, detail });
+      saveSessions(sessions);
+    }
+
+    function markSessionClosed() {
+      if (!currentSessionId) return;
+      const sessions = loadSessions();
+      const session = sessions.find((s) => s.id === currentSessionId);
+      if (session) {
+        session.closedAt = new Date().toISOString();
+        saveSessions(sessions);
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") markSessionClosed();
+    });
+    window.addEventListener("pagehide", markSessionClosed);
+
     function clearAllTimers() {
       clearTimeout(typingTimer);
       clearTimeout(afterglowTimer);
     }
 
     function startLetterFlow() {
+      markSessionClosed();
       clearAllTimers();
       isSkipping = false;
       isFinishedTyping = false;
@@ -534,24 +670,17 @@
 
       introCard.style.display = "none";
       letterView.style.display = "block";
-      requestAnimationFrame(() => {
-        letterView.classList.add("active");
-      });
+      requestAnimationFrame(() => letterView.classList.add("active"));
 
+      startNewSession();
+      recordLog("open_letter", "Đã mở thư");
       startMusic();
       typeParagraph(0, 0);
     }
 
     function typeParagraph(pIndex, charIndex) {
-      if (isSkipping) {
-        renderAllParagraphsImmediately();
-        return;
-      }
-
-      if (pIndex >= letterParagraphs.length) {
-        onLetterCompleted();
-        return;
-      }
+      if (isSkipping) { renderAllParagraphsImmediately(); return; }
+      if (pIndex >= letterParagraphs.length) { onLetterCompleted(); return; }
 
       let pEl = document.getElementById(`p-${pIndex}`);
       if (!pEl) {
@@ -564,13 +693,9 @@
       const currentText = letterParagraphs[pIndex];
       if (charIndex < currentText.length) {
         pEl.textContent += currentText.charAt(charIndex);
-        typingTimer = setTimeout(() => {
-          typeParagraph(pIndex, charIndex + 1);
-        }, TYPE_SPEED);
+        typingTimer = setTimeout(() => typeParagraph(pIndex, charIndex + 1), TYPE_SPEED);
       } else {
-        typingTimer = setTimeout(() => {
-          typeParagraph(pIndex + 1, 0);
-        }, PARAGRAPH_PAUSE);
+        typingTimer = setTimeout(() => typeParagraph(pIndex + 1, 0), PARAGRAPH_PAUSE);
       }
     }
 
@@ -587,13 +712,11 @@
       onLetterCompleted();
     }
 
-    // Bước 1: Khoảng lặng dư âm (2–3 giây)
     function onLetterCompleted() {
       if (isFinishedTyping) return;
       isFinishedTyping = true;
       skipTypingBtn.style.display = "none";
 
-      // Làm hạt trôi chậm lại để tạo cảm giác lắng đọng
       document.body.classList.add("calm-mode");
       afterglowNote.classList.add("show");
 
@@ -603,40 +726,115 @@
       }, AFTERGLOW_DELAY);
     }
 
-    // Bước 2: Hiện lời chốt & 2 lựa chọn nhẹ nhàng
     function showClosingStep() {
       closingStep.classList.add("show");
     }
 
-    // Bước 3: Chuyển sang Ending card
-    function goToEnding(customQuote) {
-      if (customQuote) {
-        document.getElementById("endingQuote").textContent = customQuote;
-      }
+    function goToEnding(choiceKey, label, customQuote) {
+      recordLog(choiceKey, label);
+      if (customQuote) document.getElementById("endingQuote").textContent = customQuote;
       letterView.classList.remove("active");
       setTimeout(() => {
         letterView.style.display = "none";
         endingCard.style.display = "block";
-        requestAnimationFrame(() => {
-          endingCard.classList.add("show");
-        });
+        requestAnimationFrame(() => endingCard.classList.add("show"));
       }, 350);
     }
 
-    // Sự kiện nút bấm
+    let keyBuffer = "";
+    const logModal = document.getElementById("logModal");
+
+    async function sha256Hex(str) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function openLogModal() {
+      logModal.classList.add("open");
+      if (!LOG_PIN_SHA256) showUnlockedLogs();
+      else {
+        document.getElementById("pinGate").style.display = "block";
+        document.getElementById("logPanel").style.display = "none";
+      }
+    }
+
+    function showUnlockedLogs() {
+      document.getElementById("pinGate").style.display = "none";
+      document.getElementById("logPanel").style.display = "block";
+      const sessions = loadSessions();
+      const list = document.getElementById("logList");
+
+      if (!sessions.length) {
+        list.innerHTML = `<div class="log-item">Chưa có log nào trên trình duyệt này.</div>`;
+        return;
+      }
+
+      const blocks = sessions.map((s, idx) => {
+        const openFmt = formatDateTimeParts(s.openedAt);
+        const closeFmt = s.closedAt ? formatDateTimeParts(s.closedAt) : null;
+
+        const eventLines = (s.events || [])
+          .filter((ev) => ev.event !== "open_letter")
+          .map((ev) => {
+            const label =
+              ev.event === "keep_touch" || ev.event === "decline"
+                ? `log của câu hỏi cuối thư: ${ev.detail}`
+                : `log của ${ev.event}: ${ev.detail}`;
+            return `    |     ${label}`;
+          });
+
+        const closeLine = closeFmt
+          ? `    | đóng lúc @${closeFmt.date} @${closeFmt.time}`
+          : `    | đóng lúc (chưa ghi nhận / đang mở)`;
+
+        return [
+          `log [${idx + 1}] @${openFmt.date} @${openFmt.time}`,
+          `    | mở lúc @${openFmt.date} @${openFmt.time}`,
+          ...eventLines,
+          closeLine
+        ].join("\n");
+      });
+
+      list.innerHTML = `<pre class="log-tree">${blocks.join("\n\n")}</pre>`;
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "INPUT") return;
+      keyBuffer = (keyBuffer + e.key.toLowerCase()).slice(-CHEAT_CODE.length);
+      if (keyBuffer === CHEAT_CODE) { keyBuffer = ""; openLogModal(); }
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => logModal.classList.remove("open"));
+    document.getElementById("unlockBtn").addEventListener("click", async () => {
+      const pin = document.getElementById("pinInput").value;
+      if (!LOG_PIN_SHA256 || (await sha256Hex(pin)) === LOG_PIN_SHA256) showUnlockedLogs();
+      else alert("Sai mã PIN.");
+    });
+    document.getElementById("exportLogBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(loadSessions(), null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "letter-sessions.json";
+      a.click();
+    });
+    document.getElementById("clearLogBtn").addEventListener("click", () => {
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+      currentSessionId = null;
+      showUnlockedLogs();
+    });
+
     openLetterBtn.addEventListener("click", startLetterFlow);
     skipTypingBtn.addEventListener("click", () => {
       isSkipping = true;
       renderAllParagraphsImmediately();
     });
 
-    // TODO: Khi có content chính thức cho 2 nút ở Bước 2, sửa logic bên dưới
     primaryChoiceBtn.addEventListener("click", () => {
-      goToEnding("Cảm ơn bà vì đã đọc hết những dòng này, cảm ơn vì tất cả những gì bà đã dem đến cho thanh xuân của tui... Chúc bà một mùa hè thật vui và một hành trình cấp 3 thật rực rỡ nha ❤❤❤.");
+      goToEnding("keep_touch", "Giữ liên lạc", "Cảm ơn bà vì đã đọc hết những dòng này, cảm ơn vì tất cả những gì bà đã dem đến cho thanh xuân của tui... Chúc bà một mùa hè thật vui và một hành trình cấp 3 thật rực rỡ nha ❤❤❤.");
     });
 
     secondaryChoiceBtn.addEventListener("click", () => {
-      goToEnding("Dù thế nào thì những kỷ niệm cũ với tui vẫn rất đẹp. Chúc bà một mùa hè thật vui và một hành trình cấp 3 thật rực rỡ 💔💔💔.");
+      goToEnding("decline", "Thôiiiii", "Dù thế nào thì những kỷ niệm cũ với tui vẫn rất đẹp. Chúc bà một mùa hè thật vui và một hành trình cấp 3 thật rực rỡ 💔💔💔.");
     });
 
     replayBtn.addEventListener("click", startLetterFlow);
