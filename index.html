@@ -842,14 +842,22 @@
     async function clearSheetLogs() {
       if (!APPS_SCRIPT_URL) return;
       if (!confirm("Xoá toàn bộ log trên Google Sheet?")) return;
-      await fetch(APPS_SCRIPT_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=UTF-8" },
-        body: JSON.stringify({ token: SHEET_TOKEN, action: "clear" })
-      }).catch(() => {});
-      lastFetchedSessions = [];
-      renderSessionTree([], "Sheet cleared");
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=UTF-8" },
+          body: JSON.stringify({ token: SHEET_TOKEN, action: "clear" })
+        });
+        const data = await res.json();
+        if (!data || !data.ok) {
+          throw new Error((data && data.error) || "Xoá trên Sheet thất bại");
+        }
+        lastFetchedSessions = [];
+        renderSessionTree([], "Sheet cleared");
+        await fetchSheetSessions();
+      } catch (err) {
+        alert("Không xoá được trên Sheet: " + (err && err.message ? err.message : err));
+      }
     }
 
     let keyBuffer = "";
